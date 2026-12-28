@@ -1,0 +1,825 @@
+/* ==========================================================================
+   Design Tokens & Palette
+   ========================================================================== */
+:root {
+  --color-cherry: #9e1b32;
+  --color-cherry-bright: #c92a42;
+  --color-rose-dusty: #c98a96;
+  --color-rose-pastel: #f6dce2;
+  --color-ivory: #fcf6ee;
+  --color-ivory-deep: #f2e7d9;
+  --color-warm-white: #fffcf7;
+  --color-gold: #c9a25e;
+  --color-gold-soft: rgba(201, 162, 94, 0.38);
+  --color-ink: #3c272b;
+  --color-ink-muted: #7a5c62;
+
+  --font-display: "Dancing Script", "Brush Script MT", cursive;
+  --font-body: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+
+  --shadow-envelope:
+    0 24px 48px -12px rgba(92, 27, 40, 0.22),
+    0 8px 20px -6px rgba(92, 27, 40, 0.12);
+  --shadow-letter:
+    0 28px 60px -15px rgba(72, 22, 33, 0.24),
+    0 10px 24px -8px rgba(72, 22, 33, 0.1);
+  --shadow-photo:
+    0 10px 22px -6px rgba(60, 39, 43, 0.22),
+    0 2px 6px rgba(60, 39, 43, 0.1);
+
+  --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-flap: cubic-bezier(0.45, 0.05, 0.25, 1);
+}
+
+/* ==========================================================================
+   Reset & Base
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  background-color: #faf0f2;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ==========================================================================
+   Ambient Background & Floating Hearts Canvas
+   ========================================================================== */
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255, 252, 247, 0.92) 0%, transparent 55%),
+    radial-gradient(circle at 82% 18%, rgba(246, 220, 226, 0.7) 0%, transparent 50%),
+    radial-gradient(circle at 50% 85%, rgba(212, 140, 154, 0.35) 0%, transparent 60%),
+    linear-gradient(155deg, #fffaf6 0%, #f9e8ec 48%, #f2d7de 100%);
+}
+
+#hearts-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Main Stage
+   ========================================================================== */
+.stage {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 3vw, 2.5rem);
+}
+
+/* ==========================================================================
+   Envelope Scene
+   ========================================================================== */
+.envelope-scene {
+  grid-area: 1 / 1;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition:
+    opacity 0.9s var(--ease-cinematic),
+    transform 1s var(--ease-cinematic);
+}
+
+.envelope-scene.is-receding {
+  opacity: 0;
+  transform: translateY(44px) scale(0.94);
+  pointer-events: none;
+}
+
+.envelope-scene.is-hidden {
+  display: none;
+}
+
+.envelope-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.4rem;
+  width: 100%;
+  max-width: 440px;
+}
+
+.envelope {
+  position: relative;
+  width: min(88vw, 420px);
+  aspect-ratio: 1.45 / 1;
+  perspective: 1200px;
+  border-radius: 10px;
+  box-shadow: var(--shadow-envelope);
+  transform-style: preserve-3d;
+  transition: transform 0.7s var(--ease-cinematic);
+}
+
+/* Subtle paper texture overlay shared by envelope & letter */
+.envelope-back,
+.pocket-left,
+.pocket-right,
+.pocket-bottom,
+.flap-front,
+.letter-paper {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+}
+
+.envelope-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background-color: var(--color-ivory-deep);
+  border: 1px solid rgba(201, 162, 94, 0.35);
+  z-index: 1;
+}
+
+.envelope-liner {
+  position: absolute;
+  inset: 6px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #efd8de 0%, #f8ebee 100%);
+  border: 1px solid rgba(201, 138, 150, 0.25);
+  z-index: 2;
+}
+
+/* Peeking Letter inside the Envelope */
+.letter-preview {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  bottom: 8%;
+  height: 82%;
+  background-color: var(--color-warm-white);
+  border-radius: 6px;
+  border: 1px solid rgba(201, 162, 94, 0.32);
+  box-shadow: 0 -2px 12px rgba(92, 27, 40, 0.08);
+  padding: 16% 12%;
+  z-index: 3;
+  transform: translateY(0);
+  opacity: 0.96;
+  transition:
+    transform 1.15s var(--ease-cinematic),
+    opacity 0.6s ease;
+}
+
+.letter-preview-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  opacity: 0.45;
+}
+
+.letter-preview-lines span {
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--color-rose-dusty), transparent);
+}
+
+.letter-preview-lines span:nth-child(1) {
+  width: 48%;
+}
+
+.letter-preview-lines span:nth-child(2) {
+  width: 78%;
+}
+
+.letter-preview-lines span:nth-child(3) {
+  width: 64%;
+}
+
+.envelope.is-letter-rising .letter-preview {
+  transform: translateY(-62%);
+}
+
+/* Front Pocket Folds */
+.envelope-pocket {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.pocket-left,
+.pocket-right,
+.pocket-bottom {
+  position: absolute;
+  inset: 0;
+}
+
+.pocket-left {
+  background-color: #f9f0e4;
+  clip-path: polygon(0 0, 52% 52%, 0 100%);
+  box-shadow: inset -1px 0 0 rgba(201, 162, 94, 0.25);
+}
+
+.pocket-right {
+  background-color: #f6ecdf;
+  clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+}
+
+.pocket-bottom {
+  background-color: var(--color-ivory);
+  clip-path: polygon(0 100%, 50% 47%, 100% 100%);
+  filter: drop-shadow(0 -2px 4px rgba(92, 27, 40, 0.08));
+}
+
+/* Delicate outline on the pocket */
+.envelope-pocket::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(201, 162, 94, 0.42);
+  pointer-events: none;
+}
+
+/* Recipient Label */
+.envelope-recipient {
+  position: absolute;
+  bottom: 13%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  z-index: 5;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 4.5vw, 1.75rem);
+  font-weight: 600;
+  color: var(--color-cherry);
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+  pointer-events: none;
+  white-space: nowrap;
+  transition: opacity 0.4s ease;
+}
+
+/* Top 3D Flap */
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 58%;
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  z-index: 6;
+  transition: transform 0.95s var(--ease-flap);
+  pointer-events: none;
+}
+
+.flap-face {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flap-front {
+  background-color: var(--color-ivory);
+  border-top: 1px solid rgba(201, 162, 94, 0.45);
+  filter: drop-shadow(0 5px 8px rgba(92, 27, 40, 0.14));
+}
+
+.flap-back {
+  background: linear-gradient(180deg, #f3dee3 0%, #ebd0d7 100%);
+  transform: rotateX(180deg);
+}
+
+.envelope.is-flap-open .envelope-flap {
+  transform: rotateX(178deg);
+  z-index: 2;
+}
+
+/* ==========================================================================
+   Interactive Heart Wax Seal
+   ========================================================================== */
+.heart-seal-btn {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 8;
+  width: 86px;
+  height: 86px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.45s var(--ease-cinematic),
+    opacity 0.45s ease;
+}
+
+.heart-seal-btn:focus-visible {
+  outline: 2px solid var(--color-cherry);
+  outline-offset: 4px;
+}
+
+.heart-glow {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+      rgba(214, 40, 69, 0.42) 0%,
+      rgba(246, 220, 226, 0.15) 55%,
+      transparent 74%);
+  opacity: 0.55;
+  transform: scale(0.95);
+  animation: glow-beat 2.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.heart-seal-svg {
+  width: 72px;
+  height: 66px;
+  animation: heart-beat 2.2s ease-in-out infinite;
+  transform-origin: center;
+  will-change: transform;
+}
+
+.heart-seal-btn:hover .heart-seal-svg {
+  filter: brightness(1.06);
+}
+
+/* Natural double-pulse heartbeat + pause */
+@keyframes heart-beat {
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  12% {
+    transform: scale(1.11);
+  }
+
+  22% {
+    transform: scale(1);
+  }
+
+  34% {
+    transform: scale(1.15);
+  }
+
+  50% {
+    transform: scale(1);
+  }
+}
+
+@keyframes glow-beat {
+
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.94);
+  }
+
+  12% {
+    opacity: 0.78;
+    transform: scale(1.12);
+  }
+
+  22% {
+    opacity: 0.5;
+    transform: scale(0.98);
+  }
+
+  34% {
+    opacity: 0.9;
+    transform: scale(1.18);
+  }
+
+  50% {
+    opacity: 0.45;
+    transform: scale(0.94);
+  }
+}
+
+/* Seal click / break sequence */
+.heart-seal-btn.is-pulsing .heart-seal-svg {
+  animation: none;
+  transform: scale(1.22);
+  transition: transform 0.24s var(--ease-cinematic);
+}
+
+.heart-seal-btn.is-breaking {
+  opacity: 0;
+  transform: translate(-50%, -68%) scale(0.65) rotate(-8deg);
+  pointer-events: none;
+}
+
+.seal-hint {
+  margin: 0;
+  font-size: 0.98rem;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  color: var(--color-ink-muted);
+  opacity: 0.9;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.seal-hint.is-hidden {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+/* ==========================================================================
+   Opened Love Letter Scene
+   ========================================================================== */
+.letter-scene {
+  grid-area: 1 / 1;
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(34px) scale(0.92);
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 1.05s var(--ease-cinematic),
+    transform 1.15s var(--ease-cinematic),
+    visibility 0s linear 1.15s;
+}
+
+.letter-scene.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+  visibility: visible;
+  transition:
+    opacity 1.05s var(--ease-cinematic),
+    transform 1.15s var(--ease-cinematic),
+    visibility 0s linear 0s;
+}
+
+.letter-paper {
+  position: relative;
+  width: 100%;
+  background-color: var(--color-warm-white);
+  border-radius: 8px;
+  border: 1px solid rgba(201, 162, 94, 0.35);
+  box-shadow: var(--shadow-letter);
+  padding: clamp(1.75rem, 5vw, 3.5rem) clamp(1.35rem, 5vw, 3.25rem);
+  overflow: hidden;
+}
+
+/* Subtle inner double-frame border */
+.letter-paper::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(201, 138, 150, 0.28);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+/* Corner ornaments */
+.corner-ornament {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: var(--color-gold);
+  border-style: solid;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.corner-tl {
+  top: 18px;
+  left: 18px;
+  border-width: 1.5px 0 0 1.5px;
+}
+
+.corner-tr {
+  top: 18px;
+  right: 18px;
+  border-width: 1.5px 1.5px 0 0;
+}
+
+.corner-bl {
+  bottom: 18px;
+  left: 18px;
+  border-width: 0 0 1.5px 1.5px;
+}
+
+.corner-br {
+  bottom: 18px;
+  right: 18px;
+  border-width: 0 1.5px 1.5px 0;
+}
+
+.letter-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.letter-header {
+  margin-bottom: 1.5rem;
+}
+
+.letter-date {
+  margin: 0 0 0.45rem;
+  font-size: 0.92rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-rose-dusty);
+}
+
+.letter-greeting {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5.5vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-cherry);
+}
+
+/* ==========================================================================
+   Integrated Polaroid / Vintage Photo of Danny
+   ========================================================================== */
+.photo-frame {
+  position: relative;
+  float: right;
+  width: min(42%, 215px);
+  margin: 0.25rem 0 1.25rem 1.75rem;
+  padding: 10px 10px 14px;
+  background-color: #fffefb;
+  border: 1px solid rgba(201, 162, 94, 0.3);
+  border-radius: 3px;
+  box-shadow: var(--shadow-photo);
+  transform: rotate(2.4deg);
+  transition: transform 0.5s var(--ease-cinematic);
+}
+
+.photo-frame:hover {
+  transform: rotate(0.8deg) scale(1.015);
+}
+
+/* Translucent washi tape accent */
+.photo-tape {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-3deg);
+  width: 64px;
+  height: 20px;
+  background-color: rgba(246, 220, 226, 0.72);
+  border-left: 1px dashed rgba(201, 138, 150, 0.35);
+  border-right: 1px dashed rgba(201, 138, 150, 0.35);
+  box-shadow: 0 1px 3px rgba(60, 39, 43, 0.08);
+  pointer-events: none;
+}
+
+.photo-mat {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 2px;
+  background-color: #f6ecee;
+  display: grid;
+  place-items: center;
+}
+
+.photo-mat img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photo-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  text-align: center;
+  color: var(--color-rose-dusty);
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+.photo-placeholder[hidden] {
+  display: none;
+}
+
+.photo-caption {
+  margin-top: 0.6rem;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  color: var(--color-ink);
+}
+
+/* ==========================================================================
+   Letter Body & Footer
+   ========================================================================== */
+.letter-body {
+  font-size: clamp(1.12rem, 2.3vw, 1.26rem);
+  line-height: 1.78;
+  color: var(--color-ink);
+}
+
+.letter-body p {
+  margin: 0 0 1.2rem;
+}
+
+.letter-body p:last-child {
+  margin-bottom: 0;
+}
+
+.letter-footer {
+  clear: both;
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(201, 162, 94, 0.22);
+}
+
+.letter-closing {
+  margin: 0 0 0.3rem;
+  font-size: 1.15rem;
+  font-style: italic;
+  color: var(--color-ink-muted);
+}
+
+.letter-signature {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 4.5vw, 2.1rem);
+  font-weight: 600;
+  color: var(--color-cherry);
+}
+
+/* ==========================================================================
+   Final Proposal Question
+   ========================================================================== */
+.proposal-block {
+  margin-top: 2.6rem;
+  padding: 2rem 0.5rem 0.75rem;
+  text-align: center;
+  position: relative;
+}
+
+.proposal-divider {
+  display: block;
+  width: 88px;
+  height: 1px;
+  margin: 0 auto 1.85rem;
+  background: linear-gradient(90deg,
+      transparent 0%,
+      var(--color-gold) 50%,
+      transparent 100%);
+  opacity: 0.75;
+}
+
+.proposal-question {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5.8vw, 2.85rem);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-cherry);
+  letter-spacing: 0.01em;
+  text-shadow: 0 2px 10px rgba(158, 27, 50, 0.08);
+}
+
+.proposal-heart {
+  display: inline-block;
+  margin-left: 0.28em;
+  color: var(--color-cherry-bright);
+  transform-origin: center;
+  animation: proposal-heart-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes proposal-heart-pulse {
+
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+
+  15% {
+    transform: scale(1.16);
+    opacity: 1;
+  }
+
+  28% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+
+  40% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+
+  58% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+}
+
+/* ==========================================================================
+   Responsive Adjustments (Mobile & Tablet)
+   ========================================================================== */
+@media (max-width: 640px) {
+  .stage {
+    padding: 1rem 0.85rem 2rem;
+  }
+
+  .heart-seal-btn {
+    width: 78px;
+    height: 78px;
+  }
+
+  .heart-seal-svg {
+    width: 64px;
+    height: 59px;
+  }
+
+  .letter-paper::before {
+    inset: 8px;
+  }
+
+  .corner-tl {
+    top: 13px;
+    left: 13px;
+  }
+
+  .corner-tr {
+    top: 13px;
+    right: 13px;
+  }
+
+  .corner-bl {
+    bottom: 13px;
+    left: 13px;
+  }
+
+  .corner-br {
+    bottom: 13px;
+    right: 13px;
+  }
+
+  .photo-frame {
+    float: none;
+    width: min(72%, 230px);
+    margin: 0.5rem auto 1.6rem;
+    transform: rotate(1.6deg);
+  }
+}
+
+/* ==========================================================================
+   Reduced Motion Support
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+
+  .heart-seal-svg,
+  .heart-glow,
+  .proposal-heart {
+    animation: none;
+  }
+
+  .envelope-scene,
+  .envelope-flap,
+  .letter-preview,
+  .heart-seal-btn,
+  .letter-scene {
+    transition-duration: 0.25s;
+  }
+}
