@@ -109,13 +109,20 @@
     <section class="letter-scene" id="letter-scene" aria-label="Carta de declaración de amor para Danny"
       aria-hidden="true">
       <article class="letter-paper" id="letter-paper">
+        <!-- Discreet close button -->
+        <button type="button" class="letter-close-btn" id="letter-close-btn" aria-label="Cerrar carta">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+          </svg>
+        </button>
+
         <!-- Decorative delicate corners -->
         <span class="corner-ornament corner-tl" aria-hidden="true"></span>
         <span class="corner-ornament corner-tr" aria-hidden="true"></span>
         <span class="corner-ornament corner-bl" aria-hidden="true"></span>
         <span class="corner-ornament corner-br" aria-hidden="true"></span>
 
-        <div class="letter-inner">
+        <div class="letter-inner" id="letter-inner">
           <header class="letter-header">
             <p class="letter-date" id="letter-date"></p>
             <h1 class="letter-greeting" id="letter-greeting"></h1>

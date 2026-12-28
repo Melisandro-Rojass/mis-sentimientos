@@ -69,7 +69,7 @@
   }
 
   /* ========================================================================
-     2. Envelope Opening Sequence (Single-Trigger State Machine)
+     2. Envelope Opening, Internal Scroll & Close Lifecycle
      ======================================================================== */
   function initEnvelopeInteraction() {
     const sealBtn = document.getElementById("heart-seal-btn");
@@ -77,19 +77,41 @@
     const envelopeScene = document.getElementById("envelope-scene");
     const envelope = document.getElementById("envelope");
     const letterScene = document.getElementById("letter-scene");
+    const letterInner = document.getElementById("letter-inner");
+    const closeBtn = document.getElementById("letter-close-btn");
 
-    if (!sealBtn || !envelopeScene || !envelope || !letterScene) return;
+    if (!sealBtn || !envelopeScene || !envelope || !letterScene || !letterInner) return;
 
-    let state = "idle"; // "idle" | "opening" | "opened"
-    const timers = [];
+    let state = "idle"; // "idle" | "opening" | "opened" | "closing"
+    let timers = [];
+
+    const clearTimers = () => {
+      timers.forEach((id) => window.clearTimeout(id));
+      timers = [];
+    };
 
     const schedule = (fn, delay) => {
       const id = window.setTimeout(fn, delay);
       timers.push(id);
     };
 
+    const resetLetterScroll = () => {
+      letterInner.scrollTop = 0;
+    };
+
+    function revealLetter() {
+      resetLetterScroll();
+      envelopeScene.classList.add("is-receding");
+      letterScene.classList.add("is-visible");
+      letterScene.setAttribute("aria-hidden", "false");
+
+      // Ensure scroll starts at absolute top once painted
+      window.requestAnimationFrame(resetLetterScroll);
+    }
+
     function openLetter() {
       if (state !== "idle") return;
+      clearTimers();
       state = "opening";
       sealBtn.disabled = true;
 
@@ -97,9 +119,7 @@
 
       if (prefersReducedMotion.matches) {
         sealBtn.classList.add("is-breaking");
-        envelopeScene.classList.add("is-receding");
-        letterScene.classList.add("is-visible");
-        letterScene.setAttribute("aria-hidden", "false");
+        revealLetter();
         schedule(() => {
           envelopeScene.classList.add("is-hidden");
           state = "opened";
@@ -128,9 +148,7 @@
 
       // Step 5: Envelope recedes while full letter unfolds into view
       schedule(() => {
-        envelopeScene.classList.add("is-receding");
-        letterScene.classList.add("is-visible");
-        letterScene.setAttribute("aria-hidden", "false");
+        revealLetter();
       }, 1780);
 
       // Step 6: Clean up hidden envelope from layout flow
@@ -140,12 +158,57 @@
       }, 2800);
     }
 
+    function closeLetter() {
+      if (state !== "opened") return;
+      clearTimers();
+      state = "closing";
+
+      letterScene.classList.remove("is-visible");
+      letterScene.setAttribute("aria-hidden", "true");
+
+      // Reset envelope & seal back to initial closed state
+      envelope.classList.remove("is-letter-rising", "is-flap-open");
+      sealBtn.classList.remove("is-pulsing", "is-breaking");
+      sealBtn.disabled = false;
+      if (sealHint) sealHint.classList.remove("is-hidden");
+
+      const finishDelay = prefersReducedMotion.matches ? 250 : 750;
+      schedule(() => {
+        resetLetterScroll();
+        envelopeScene.classList.remove("is-hidden");
+        window.requestAnimationFrame(() => {
+          envelopeScene.classList.remove("is-receding");
+          state = "idle";
+        });
+      }, finishDelay);
+    }
+
     sealBtn.addEventListener("click", openLetter);
+    if (closeBtn) {
+      closeBtn.addEventListener("click", closeLetter);
+    }
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && state === "opened") {
+        closeLetter();
+      }
+    });
+
+    // Block accidental background touch-scrolling on iOS Safari & Android Chrome
+    document.addEventListener(
+      "touchmove",
+      (event) => {
+        if (state !== "opened" || !letterInner.contains(event.target)) {
+          event.preventDefault();
+        }
+      },
+      { passive: false }
+    );
 
     window.addEventListener(
       "beforeunload",
       () => {
-        timers.forEach((id) => window.clearTimeout(id));
+        clearTimers();
       },
       { once: true }
     );

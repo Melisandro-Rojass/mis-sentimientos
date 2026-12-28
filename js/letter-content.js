@@ -30,8 +30,8 @@ window.LETTER_CONTENT = {
   proposalQuestion: "Danny, ¿te gustaria ser mi novia?",
 
   photo: {
-    // Coloca la fotografía real de Danny en: assets/images/danny.jpg
-    src: "assets/images/danny.jpg",
+    // Coloca la fotografía real de Danny en: assets/images/Danny.jpg
+    src: "assets/images/Danny.jpg",
     alt: "Fotografía de Danny",
     caption: "Danny"
   }

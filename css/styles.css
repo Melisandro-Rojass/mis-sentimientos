@@ -42,14 +42,21 @@
 
 html {
   font-size: 16px;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
   -webkit-text-size-adjust: 100%;
 }
 
 body {
+  position: fixed;
+  inset: 0;
   margin: 0;
-  min-height: 100vh;
-  min-height: 100dvh;
-  overflow-x: hidden;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
   color: var(--color-ink);
   font-family: var(--font-body);
   background-color: #faf0f2;
@@ -87,11 +94,17 @@ body {
 .stage {
   position: relative;
   z-index: 2;
-  min-height: 100vh;
-  min-height: 100dvh;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   display: grid;
   place-items: center;
-  padding: clamp(1rem, 3vw, 2.5rem);
+  padding:
+    max(clamp(0.85rem, 3dvh, 2.25rem), env(safe-area-inset-top))
+    max(clamp(0.85rem, 3vw, 2.25rem), env(safe-area-inset-right))
+    max(clamp(0.85rem, 3dvh, 2.25rem), env(safe-area-inset-bottom))
+    max(clamp(0.85rem, 3vw, 2.25rem), env(safe-area-inset-left));
 }
 
 /* ==========================================================================
@@ -103,6 +116,7 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
+  touch-action: none;
   transition:
     opacity 0.9s var(--ease-cinematic),
     transform 1s var(--ease-cinematic);
@@ -456,22 +470,25 @@ body {
 }
 
 /* ==========================================================================
-   Opened Love Letter Scene
+   Opened Love Letter Scene (Independent Internal Scroll)
    ========================================================================== */
 .letter-scene {
   grid-area: 1 / 1;
   width: 100%;
   max-width: 720px;
+  max-height: 100%;
+  min-height: 0;
   display: flex;
   justify-content: center;
+  align-items: center;
   opacity: 0;
   transform: translateY(34px) scale(0.92);
   pointer-events: none;
   visibility: hidden;
   transition:
-    opacity 1.05s var(--ease-cinematic),
-    transform 1.15s var(--ease-cinematic),
-    visibility 0s linear 1.15s;
+    opacity 0.85s var(--ease-cinematic),
+    transform 0.95s var(--ease-cinematic),
+    visibility 0s linear 0.95s;
 }
 
 .letter-scene.is-visible {
@@ -480,19 +497,22 @@ body {
   pointer-events: auto;
   visibility: visible;
   transition:
-    opacity 1.05s var(--ease-cinematic),
-    transform 1.15s var(--ease-cinematic),
+    opacity 0.95s var(--ease-cinematic),
+    transform 1.05s var(--ease-cinematic),
     visibility 0s linear 0s;
 }
 
 .letter-paper {
   position: relative;
   width: 100%;
+  max-height: calc(100vh - clamp(1.7rem, 6vh, 4.5rem));
+  max-height: calc(100dvh - clamp(1.7rem, 6dvh, 4.5rem) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
   background-color: var(--color-warm-white);
   border-radius: 8px;
   border: 1px solid rgba(201, 162, 94, 0.35);
   box-shadow: var(--shadow-letter);
-  padding: clamp(1.75rem, 5vw, 3.5rem) clamp(1.35rem, 5vw, 3.25rem);
   overflow: hidden;
 }
 
@@ -504,6 +524,48 @@ body {
   border: 1px solid rgba(201, 138, 150, 0.28);
   border-radius: 4px;
   pointer-events: none;
+  z-index: 3;
+}
+
+/* Discreet close button inside the letter frame */
+.letter-close-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 5;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid rgba(201, 162, 94, 0.28);
+  border-radius: 50%;
+  background-color: rgba(255, 252, 247, 0.9);
+  color: var(--color-ink-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 0.25s ease,
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    transform 0.25s var(--ease-cinematic);
+}
+
+.letter-close-btn:hover {
+  color: var(--color-cherry);
+  border-color: rgba(158, 27, 50, 0.35);
+  background-color: #ffffff;
+  transform: scale(1.05);
+}
+
+.letter-close-btn:active {
+  transform: scale(0.95);
+}
+
+.letter-close-btn:focus-visible {
+  outline: 2px solid var(--color-cherry);
+  outline-offset: 2px;
 }
 
 /* Corner ornaments */
@@ -515,6 +577,7 @@ body {
   border-style: solid;
   opacity: 0.55;
   pointer-events: none;
+  z-index: 4;
 }
 
 .corner-tl {
@@ -544,6 +607,34 @@ body {
 .letter-inner {
   position: relative;
   z-index: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  padding: clamp(2rem, 5vw, 3.5rem) clamp(1.35rem, 5vw, 3.25rem) clamp(2rem, 5vw, 3.25rem);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(201, 138, 150, 0.45) transparent;
+}
+
+.letter-inner::-webkit-scrollbar {
+  width: 6px;
+}
+
+.letter-inner::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 18px 0;
+}
+
+.letter-inner::-webkit-scrollbar-thumb {
+  background-color: rgba(201, 138, 150, 0.42);
+  border-radius: 999px;
+}
+
+.letter-inner::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(158, 27, 50, 0.45);
 }
 
 .letter-header {
@@ -759,7 +850,11 @@ body {
    ========================================================================== */
 @media (max-width: 640px) {
   .stage {
-    padding: 1rem 0.85rem 2rem;
+    padding:
+      max(0.75rem, env(safe-area-inset-top))
+      max(0.75rem, env(safe-area-inset-right))
+      max(0.75rem, env(safe-area-inset-bottom))
+      max(0.75rem, env(safe-area-inset-left));
   }
 
   .heart-seal-btn {
@@ -772,8 +867,24 @@ body {
     height: 59px;
   }
 
+  .letter-paper {
+    max-height: calc(100vh - 1.5rem);
+    max-height: calc(100dvh - 1.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+
   .letter-paper::before {
     inset: 8px;
+  }
+
+  .letter-close-btn {
+    top: 12px;
+    right: 12px;
+    width: 38px;
+    height: 38px;
+  }
+
+  .letter-inner {
+    padding: 2.25rem 1.25rem 2rem;
   }
 
   .corner-tl {
