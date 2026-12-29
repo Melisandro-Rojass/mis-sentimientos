@@ -24,10 +24,10 @@ window.LETTER_CONTENT = {
 
 
   closing: "Con todo mi cariño y sinceridad,",
-  signature: "Me gustas con todo el alma",
+  signature: "",
 
   // 4. La pregunta final (momento principal de cierre)
-  proposalQuestion: "Danny, ¿te gustaria ser mi novia?",
+  proposalQuestion: "Me gustas con todo el alma",
 
   photo: {
     // Coloca la fotografía real de Danny en: assets/images/Danny.jpg
